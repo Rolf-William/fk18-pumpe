@@ -6,201 +6,282 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>FK18-pumpelogg | rolf-wik.no</title>
-<meta name="description" content="Logg over Biovac-kjøringer og FK18-doseringspumpe, målt med Shelly EM.">
+<meta name="description" content="Logg over Biovac-kjøringer og FK18-doseringspumpe, målt med Shelly EM og Shelly Plug.">
 <style>
-  :root { --bg:#f6f7f5; --kort:#fff; --tekst:#1d2421; --svak:#6b746f; --linje:#e1e5e2;
-          --pumpe:#2f6f9f; --bio:#b9c9d6; --ok:#2e7d4f; --adv:#b26a00; }
+  :root { --bg:#eef2f0; --kort:#fff; --tekst:#16201c; --svak:#66716b; --linje:#dde3df;
+          --bio:#7fb69a; --em:#e0a64a; --pumpe:#2f6f9f; --hvile:#c9d3ce; --ok:#2e8b57; --adv:#c27a00;
+          --topp1:#16384f; --topp2:#2f6f9f; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#141816; --kort:#1d2320; --tekst:#e7ece9; --svak:#9aa39e; --linje:#2e3631;
-            --pumpe:#6aa8d8; --bio:#3a4d5c; --ok:#5fbf86; --adv:#e0a040; }
+    :root { --bg:#101513; --kort:#1a211e; --tekst:#e6ece9; --svak:#97a29c; --linje:#2b3430;
+            --bio:#5fa07f; --em:#d39a3e; --pumpe:#6aa8d8; --hvile:#33403a; --ok:#5fbf86; --adv:#e0a040;
+            --topp1:#0d2131; --topp2:#1f4b6b; }
   }
-  * { box-sizing: border-box; }
+  * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--tekst);
          font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  main { max-width:1000px; margin:0 auto; padding:20px 16px 60px; }
-  h1 { font-size:1.5rem; margin:0 0 4px; }
-  .under { color:var(--svak); margin:0 0 18px; }
-  .rad { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:16px; }
-  .kort { background:var(--kort); border:1px solid var(--linje); border-radius:10px; padding:12px 14px; }
-  .kort .t { color:var(--svak); font-size:.82rem; }
-  .kort .v { font-size:1.4rem; font-weight:600; font-variant-numeric:tabular-nums; }
+  header { background:linear-gradient(120deg,var(--topp1),var(--topp2)); color:#fff; }
+  header .inn { max-width:1060px; margin:0 auto; padding:22px 16px 26px; display:flex; gap:18px; align-items:center; }
+  header svg { flex:none; }
+  header h1 { margin:0; font-size:1.6rem; letter-spacing:.2px; }
+  header p { margin:3px 0 0; opacity:.8; }
+  main { max-width:1060px; margin:-14px auto 0; padding:0 16px 60px; }
+  .rad { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:14px; }
+  .kort { background:var(--kort); border:1px solid var(--linje); border-radius:12px; padding:12px 14px;
+          box-shadow:0 1px 2px rgba(0,0,0,.04); }
+  .kort .t { color:var(--svak); font-size:.8rem; text-transform:uppercase; letter-spacing:.4px; }
+  .kort .v { font-size:1.45rem; font-weight:650; font-variant-numeric:tabular-nums; margin-top:2px; }
   .kort .s { color:var(--svak); font-size:.82rem; }
-  .prikk { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; background:var(--svak); }
-  .prikk.ok { background:var(--ok); } .prikk.adv { background:var(--adv); }
-  h2 { font-size:1.05rem; margin:22px 0 8px; }
-  .graf { background:var(--kort); border:1px solid var(--linje); border-radius:10px; padding:12px 14px; }
-  .graf svg { width:100%; height:auto; display:block; }
-  .graf text { fill:var(--svak); font-size:11px; }
-  .forklaring { color:var(--svak); font-size:.82rem; margin-top:6px; }
-  .forklaring i { display:inline-block; width:10px; height:10px; border-radius:2px; margin:0 4px -1px 10px; }
-  .tabellboks { overflow-x:auto; background:var(--kort); border:1px solid var(--linje); border-radius:10px; }
+  .prikk { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:7px; background:var(--svak); vertical-align:1px; }
+  .prikk.ok { background:var(--ok); box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent); }
+  .prikk.adv { background:var(--adv); }
+  section.panel { background:var(--kort); border:1px solid var(--linje); border-radius:12px; padding:14px 16px; margin-top:14px; }
+  .ph { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  h2 { font-size:1.05rem; margin:0; }
+  .knapper { display:flex; gap:4px; background:var(--bg); padding:3px; border-radius:8px; }
+  .knapper button { border:0; background:transparent; color:var(--svak); padding:4px 10px; border-radius:6px; font:inherit; font-size:.85rem; cursor:pointer; }
+  .knapper button.valgt { background:var(--kort); color:var(--tekst); box-shadow:0 1px 2px rgba(0,0,0,.1); }
+  svg text { fill:var(--svak); font-size:11px; font-family:inherit; }
+  svg.full { width:100%; height:auto; display:block; }
+  .forklaring { color:var(--svak); font-size:.82rem; margin-top:6px; display:flex; gap:14px; flex-wrap:wrap; }
+  .forklaring i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  .tabellboks { overflow-x:auto; }
   table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
-  th, td { padding:7px 10px; text-align:right; white-space:nowrap; border-bottom:1px solid var(--linje); }
-  th { font-size:.8rem; color:var(--svak); font-weight:600; position:sticky; top:0; background:var(--kort); }
+  th, td { padding:7px 9px; text-align:right; white-space:nowrap; border-bottom:1px solid var(--linje); }
+  th { font-size:.75rem; color:var(--svak); font-weight:600; text-transform:uppercase; letter-spacing:.3px; }
   td:first-child, th:first-child { text-align:left; }
-  tr.dag td { background:var(--bg); font-weight:600; text-align:left; color:var(--svak); font-size:.85rem; }
-  .merke { font-size:.75rem; padding:1px 6px; border-radius:8px; border:1px solid var(--adv); color:var(--adv); }
-  .verktoy { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:8px 0; }
-  select, button { font:inherit; padding:5px 10px; border-radius:6px; border:1px solid var(--linje);
-                   background:var(--kort); color:var(--tekst); cursor:pointer; }
+  tr.dag td { font-weight:650; text-align:left; color:var(--svak); font-size:.82rem; padding-top:14px; border-bottom:2px solid var(--linje); }
+  td.bar { width:190px; min-width:140px; }
+  .merke { font-size:.72rem; padding:1px 7px; border-radius:9px; border:1px solid var(--adv); color:var(--adv); }
+  .merke.kort { border-color:var(--svak); color:var(--svak); }
+  .verktoy { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .verktoy button, select { font:inherit; font-size:.85rem; padding:4px 10px; border-radius:6px; border:1px solid var(--linje); background:var(--kort); color:var(--tekst); cursor:pointer; }
   .tom { padding:24px; color:var(--svak); text-align:center; }
+  .notat { color:var(--svak); font-size:.82rem; margin:10px 2px 0; }
 </style>
 </head>
 <body>
+<header><div class="inn">
+  <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true">
+    <circle cx="27" cy="27" r="26" fill="rgba(255,255,255,.12)"/>
+    <path d="M27 11c6 8 11 14 11 20a11 11 0 0 1-22 0c0-6 5-12 11-20z" fill="#9fd3ff"/>
+    <path d="M22 31a5 5 0 0 0 5 5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  </svg>
+  <div><h1>FK18-pumpelogg</h1><p>Biovac renseanlegg · doseringspumpe for fellingskjemikalie · norsk tid</p></div>
+</div></header>
 <main>
-  <h1>FK18-pumpelogg</h1>
-  <p class="under">Biovac-kjøringer og FK18-doseringspumpe, målt med Shelly EM. Tidene er norsk tid.</p>
-
   <div class="rad">
     <div class="kort"><div class="t">Shelly sist hørt</div><div class="v" id="sist">–</div><div class="s" id="sistS"></div></div>
     <div class="kort"><div class="t">Siste kjøring</div><div class="v" id="siste">–</div><div class="s" id="sisteS"></div></div>
+    <div class="kort"><div class="t">Hvilt siden</div><div class="v" id="hvile">–</div><div class="s" id="hvileS"></div></div>
     <div class="kort"><div class="t">Siste 7 døgn</div><div class="v" id="uke">–</div><div class="s" id="ukeS"></div></div>
-    <div class="kort"><div class="t">Totalt i loggen</div><div class="v" id="tot">–</div><div class="s" id="totS"></div></div>
   </div>
 
-  <h2>Pumpetid per døgn</h2>
-  <div class="graf"><svg id="graf" viewBox="0 0 960 200" role="img" aria-label="Pumpetid per døgn"></svg>
-    <div class="forklaring"><i style="background:var(--pumpe)"></i>pumpetid <i style="background:var(--bio)"></i>Biovac-tid (ville pumpa uten kutt)</div>
-  </div>
+  <section class="panel">
+    <div class="ph"><h2>Tidslinje</h2>
+      <div class="knapper" id="vindu">
+        <button data-t="3600">1 t</button><button data-t="21600">6 t</button>
+        <button data-t="86400" class="valgt">24 t</button><button data-t="604800">7 døgn</button>
+      </div></div>
+    <svg class="full" id="tl" viewBox="0 0 1000 150" role="img" aria-label="Tidslinje for Biovac og pumpe"></svg>
+    <div class="forklaring"><span><i style="background:var(--bio)"></i>Biovac på (pluggen har strøm)</span>
+      <span><i style="background:var(--em)"></i>EM ser strøm</span><span><i style="background:var(--pumpe)"></i>Pumpa går</span></div>
+  </section>
 
-  <h2>Alle kjøringer</h2>
-  <div class="verktoy">
-    <label>Vis <select id="periode">
-      <option value="7">siste 7 døgn</option><option value="30" selected>siste 30 døgn</option>
-      <option value="0">alt</option></select></label>
-    <button id="oppfrisk">Oppdater</button>
-    <button id="csv">Last ned CSV</button>
-  </div>
-  <div class="tabellboks"><table>
-    <thead><tr><th>Start</th><th>Slutt</th><th>Biovac-tid</th><th>Pumpetid</th><th>ml ca.</th><th>Uten kutt ml ca.</th><th>Effekt</th><th></th></tr></thead>
-    <tbody id="tb"><tr><td colspan="8" class="tom">Henter …</td></tr></tbody>
-  </table></div>
-  <p class="forklaring">Start er når Biovac slår på strømmen til pumpeutgangen. Pumpetid er til effekten faller (pluggen kutter etter 16 s). ml er anslått med målt pumpemengde.</p>
+  <section class="panel">
+    <div class="ph"><h2>Per døgn, siste 30 døgn</h2></div>
+    <svg class="full" id="graf" viewBox="0 0 1000 210" role="img" aria-label="Pumpetid og antall kjøringer per døgn"></svg>
+    <div class="forklaring"><span><i style="background:var(--bio)"></i>Biovac-tid</span><span><i style="background:var(--pumpe)"></i>Pumpetid</span><span>Tallet over søylen = antall kjøringer</span></div>
+  </section>
+
+  <section class="panel">
+    <div class="ph"><h2>Alle kjøringer</h2>
+      <div class="verktoy">
+        <select id="periode"><option value="7">siste 7 døgn</option><option value="30" selected>siste 30 døgn</option><option value="0">alt</option></select>
+        <button id="oppfrisk">Oppdater</button><button id="csv">Last ned CSV</button>
+      </div></div>
+    <div class="tabellboks"><table>
+      <thead><tr><th>Start</th><th>Slutt</th><th>Hvilte før</th><th>Biovac (plugg)</th><th>EM strøm</th><th>Pumpe</th><th style="text-align:left">Sammenligning</th><th>ml ca.</th><th></th></tr></thead>
+      <tbody id="tb"><tr><td colspan="9" class="tom">Henter …</td></tr></tbody>
+    </table></div>
+    <p class="notat">Biovac (plugg): hvor lenge Shelly Plug-en hadde strøm, målt ved å spørre den hvert 3. sekund (± 2 s). EM strøm: hvor lenge strømtangen så mer enn 3 W. Pumpe: til effekten faller (pluggen kutter etter 16 s). ml er anslått med målt pumpemengde.</p>
+  </section>
 </main>
 <script>
 (function () {
   "use strict";
-  var TZ = "Europe/Oslo", data = null;
+  var TZ = "Europe/Oslo", data = null, vindu = 86400;
   var $ = function (id) { return document.getElementById(id); };
   var fDato = new Intl.DateTimeFormat("nb-NO", { timeZone: TZ, weekday: "short", day: "numeric", month: "short", year: "numeric" });
   var fKl = new Intl.DateTimeFormat("nb-NO", { timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  var fHM = new Intl.DateTimeFormat("nb-NO", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
   var fKort = new Intl.DateTimeFormat("nb-NO", { timeZone: TZ, day: "numeric", month: "numeric" });
   var fDagKey = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
+  var fUke = new Intl.DateTimeFormat("nb-NO", { timeZone: TZ, weekday: "short" });
 
   function kl(u) { return fKl.format(new Date(u * 1000)); }
   function dagKey(u) { return fDagKey.format(new Date(u * 1000)); }
   function sek(s) {
     if (s == null) return "–";
-    if (s < 60) return s.toFixed(s % 1 ? 1 : 0).replace(".", ",") + " s";
-    var m = Math.floor(s / 60), r = Math.round(s - m * 60);
-    return m + " min " + r + " s";
+    if (s < 60) return (Math.round(s * 10) / 10).toString().replace(".", ",") + " s";
+    if (s < 3600) { var m = Math.floor(s / 60); return m + " min " + Math.round(s - m * 60) + " s"; }
+    if (s < 172800) { var t = Math.floor(s / 3600); return t + " t " + Math.round((s - t * 3600) / 60) + " min"; }
+    return Math.round(s / 86400 * 10) / 10 + " døgn";
   }
   function siden(u) {
     var d = Math.max(0, Date.now() / 1000 - u);
-    if (d < 90) return "nå nettopp";
-    if (d < 3600) return Math.round(d / 60) + " min siden";
-    if (d < 172800) return Math.round(d / 3600) + " t siden";
-    return Math.round(d / 86400) + " døgn siden";
+    return d < 90 ? "nå nettopp" : sek(d) + " siden";
   }
-  function ml(s) { return Math.round(s * (mlMin()) / 60); }
   function mlMin() { return (data && data.status && data.status.ml_per_min) || 114; }
+  function ml(s) { return Math.round((s || 0) * mlMin() / 60); }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  // Gjør om rader til objekter, eldste først, med Biovac-tid, slutt og hviletid
+  var K = [];
+  function bygg() {
+    var r = ((data && data.kjoringer) || []).slice().reverse();
+    K = r.map(function (x) {
+      var plugg = x[5] == null ? null : +x[5];
+      var bio = plugg != null ? Math.max(plugg, x[1]) : x[1];
+      return { u: x[0], em: +x[1], p: +x[2], w: x[3], plugg: plugg, bio: bio, slutt: x[0] + bio };
+    });
+    for (var i = 0; i < K.length; i++) K[i].hvile = i ? K[i].u - K[i - 1].slutt : null;
+  }
 
   function hent() {
     fetch("api.php?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (j) { data = j; tegn(); })
-      .catch(function (e) { $("tb").innerHTML = '<tr><td colspan="8" class="tom">Fikk ikke hentet loggen (' + esc(e.message) + ').</td></tr>'; });
-  }
-
-  function rader() {
-    // [unix, biovac_sek, pumpe_sek, topp_w, pare_w], nyeste først
-    return (data && data.kjoringer) || [];
+      .then(function (j) { data = j; bygg(); tegn(); })
+      .catch(function (e) { $("tb").innerHTML = '<tr><td colspan="9" class="tom">Fikk ikke hentet loggen (' + esc(e.message) + ").</td></tr>"; });
   }
 
   function tegn() {
-    var R = rader(), na = Date.now() / 1000, s = data.status;
+    var na = Date.now() / 1000, s = data.status;
     if (s && s.sist) {
       var gammel = na - s.sist > 3 * 3600;
       $("sist").innerHTML = '<span class="prikk ' + (gammel ? "adv" : "ok") + '"></span>' + esc(siden(s.sist));
-      $("sistS").textContent = fDato.format(new Date(s.sist * 1000)) + " kl. " + kl(s.sist) + (gammel ? " · sjekk Shelly" : "");
+      $("sistS").textContent = "kl. " + kl(s.sist) + (gammel ? " · sjekk Shelly" : " · livstegn hver time");
     } else { $("sist").textContent = "aldri"; $("sistS").textContent = "Shelly har ikke sendt noe ennå"; }
-
-    if (R.length) {
-      var e = R[0];
-      $("siste").textContent = sek(e[2]);
-      $("sisteS").textContent = fDato.format(new Date(e[0] * 1000)) + " kl. " + kl(e[0]);
+    if (K.length) {
+      var e = K[K.length - 1];
+      $("siste").textContent = sek(e.p) + " pumpe";
+      $("sisteS").textContent = fDato.format(new Date(e.u * 1000)) + " kl. " + kl(e.u) + " · Biovac " + sek(e.bio);
+      $("hvile").textContent = sek(Math.max(0, na - e.slutt));
+      $("hvileS").textContent = "siden kl. " + kl(e.slutt);
     }
-    var uke = R.filter(function (r) { return r[0] > na - 7 * 86400; });
-    var pu = uke.reduce(function (a, r) { return a + r[2]; }, 0);
+    var uke = K.filter(function (k) { return k.u > na - 7 * 86400; });
+    var pu = uke.reduce(function (a, k) { return a + k.p; }, 0);
     $("uke").textContent = uke.length + " kjøringer";
     $("ukeS").textContent = sek(pu) + " pumpetid · ca. " + ml(pu) + " ml";
-    var pt = R.reduce(function (a, r) { return a + r[2]; }, 0);
-    $("tot").textContent = R.length + " kjøringer";
-    $("totS").textContent = R.length ? "fra " + fKort.format(new Date(R[R.length - 1][0] * 1000)) + " · ca. " + ml(pt) + " ml" : "";
-
-    graf(R);
-    tabell(R);
+    tidslinje(); graf(); tabell();
   }
 
-  function graf(R) {
-    var svg = $("graf"), W = 960, H = 200, pl = 40, pb = 22, pt = 10, n = 30;
-    var dager = [], idx = {}, na = Date.now() / 1000;
-    for (var i = n - 1; i >= 0; i--) {
-      var u = na - i * 86400, k = dagKey(u);
-      idx[k] = dager.length; dager.push({ k: k, u: u, p: 0, b: 0 });
+  function tidslinje() {
+    var svg = $("tl"), W = 1000, pl = 96, pr = 10, na = Date.now() / 1000, fra = na - vindu;
+    var lanes = [["Biovac", "var(--bio)"], ["EM strøm", "var(--em)"], ["Pumpe", "var(--pumpe)"]];
+    var y0 = 8, lh = 30, gap = 8, bunn = y0 + lanes.length * (lh + gap);
+    var X = function (u) { return pl + (u - fra) / vindu * (W - pl - pr); };
+    var o = [];
+    lanes.forEach(function (l, i) {
+      var y = y0 + i * (lh + gap);
+      o.push('<rect x="' + pl + '" y="' + y + '" width="' + (W - pl - pr) + '" height="' + lh + '" rx="5" fill="var(--hvile)" fill-opacity=".45"/>');
+      o.push('<text x="' + (pl - 8) + '" y="' + (y + lh / 2 + 4) + '" text-anchor="end">' + l[0] + "</text>");
+    });
+    // rutenett
+    var steg = vindu <= 3600 ? 600 : vindu <= 21600 ? 3600 : vindu <= 86400 ? 3 * 3600 : 86400;
+    var forst = Math.ceil(fra / steg) * steg;
+    if (steg === 86400) { // midnatt norsk tid
+      var d = new Date(fra * 1000); forst = fra + 86400 - ((+fHM.format(d).slice(0, 2)) * 3600 + (+fHM.format(d).slice(3, 5)) * 60);
     }
-    R.forEach(function (r) { var k = dagKey(r[0]); if (k in idx) { dager[idx[k]].p += r[2]; dager[idx[k]].b += r[1]; } });
-    var maks = Math.max(20, Math.max.apply(null, dager.map(function (d) { return Math.max(d.p, d.b); })));
-    var steg = maks <= 60 ? 10 : maks <= 300 ? 60 : 300;
+    for (var t = forst; t <= na; t += steg) {
+      var x = X(t);
+      o.push('<line x1="' + x + '" x2="' + x + '" y1="' + (y0 - 2) + '" y2="' + bunn + '" stroke="currentColor" stroke-opacity=".15"/>');
+      o.push('<text x="' + x + '" y="' + (bunn + 14) + '" text-anchor="middle">' + (steg === 86400 ? fUke.format(new Date(t * 1000)) + " " + fKort.format(new Date(t * 1000)) : fHM.format(new Date(t * 1000))) + "</text>");
+    }
+    var min = 3;
+    K.forEach(function (k) {
+      if (k.slutt < fra) return;
+      var tittel = esc("Start " + kl(k.u) + " · Biovac " + sek(k.bio) + " · EM " + sek(k.em) + " · pumpe " + sek(k.p));
+      [[k.plugg, 0], [k.em, 1], [k.p, 2]].forEach(function (v) {
+        if (!v[0]) return;
+        var y = y0 + v[1] * (lh + gap), x1 = Math.max(pl, X(k.u)), x2 = X(k.u + v[0]);
+        o.push('<rect x="' + x1 + '" y="' + (y + 3) + '" width="' + Math.max(min, x2 - x1) + '" height="' + (lh - 6) + '" rx="3" fill="' + lanes[v[1]][1] + '"><title>' + tittel + "</title></rect>");
+      });
+    });
+    o.push('<line x1="' + X(na) + '" x2="' + X(na) + '" y1="' + (y0 - 4) + '" y2="' + bunn + '" stroke="var(--adv)" stroke-width="2"/>');
+    var H = bunn + 22;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.style.color = "var(--tekst)";
+    svg.innerHTML = o.join("");
+  }
+
+  function graf() {
+    var svg = $("graf"), W = 1000, H = 210, pl = 50, pb = 24, pt = 18, n = 30, na = Date.now() / 1000;
+    var dager = [], idx = {};
+    for (var i = n - 1; i >= 0; i--) { var u = na - i * 86400, k = dagKey(u); idx[k] = dager.length; dager.push({ u: u, p: 0, b: 0, n: 0 }); }
+    K.forEach(function (r) { var k = dagKey(r.u); if (k in idx) { var d = dager[idx[k]]; d.p += r.p; d.b += r.bio; d.n++; } });
+    var maks = Math.max(20, Math.max.apply(null, dager.map(function (d) { return d.b; })));
+    var steg = maks <= 60 ? 10 : maks <= 300 ? 60 : maks <= 1200 ? 300 : 600;
     maks = Math.ceil(maks / steg) * steg;
-    var bw = (W - pl - 10) / n, h = H - pb - pt, out = [];
+    var bw = (W - pl - 10) / n, h = H - pb - pt, o = [];
     for (var v = 0; v <= maks; v += steg) {
       var y = pt + h - v / maks * h;
-      out.push('<line x1="' + pl + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="currentColor" stroke-opacity=".12"/>');
-      out.push('<text x="' + (pl - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + (steg >= 60 ? (v / 60) + " min" : v + " s") + '</text>');
+      o.push('<line x1="' + pl + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="currentColor" stroke-opacity=".1"/>');
+      o.push('<text x="' + (pl - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + (steg >= 60 ? v / 60 + " min" : v + " s") + "</text>");
     }
     dager.forEach(function (d, i) {
-      var x = pl + i * bw + bw * 0.15, w = bw * 0.7;
-      var hb = d.b / maks * h, hp = d.p / maks * h;
-      var tittel = fDato.format(new Date(d.u * 1000)) + ": pumpe " + sek(d.p) + ", Biovac " + sek(d.b);
-      out.push('<g><title>' + esc(tittel) + '</title>');
-      if (d.b > 0) out.push('<rect x="' + x + '" y="' + (pt + h - hb) + '" width="' + w + '" height="' + hb + '" rx="2" fill="var(--bio)"/>');
-      if (d.p > 0) out.push('<rect x="' + x + '" y="' + (pt + h - hp) + '" width="' + w + '" height="' + hp + '" rx="2" fill="var(--pumpe)"/>');
-      out.push('<rect x="' + (pl + i * bw) + '" y="' + pt + '" width="' + bw + '" height="' + h + '" fill="transparent"/></g>');
-      if (i % 5 === 4 || i === n - 1) out.push('<text x="' + (x + w / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + fKort.format(new Date(d.u * 1000)) + '</text>');
+      var x = pl + i * bw + bw * .14, w = bw * .72, hb = d.b / maks * h, hp = d.p / maks * h;
+      o.push("<g><title>" + esc(fDato.format(new Date(d.u * 1000)) + ": " + d.n + " kjøringer, Biovac " + sek(d.b) + ", pumpe " + sek(d.p) + " (ca. " + ml(d.p) + " ml)") + "</title>");
+      if (d.b > 0) o.push('<rect x="' + x + '" y="' + (pt + h - hb) + '" width="' + w + '" height="' + hb + '" rx="3" fill="var(--bio)" fill-opacity=".55"/>');
+      if (d.p > 0) o.push('<rect x="' + (x + w * .2) + '" y="' + (pt + h - hp) + '" width="' + w * .6 + '" height="' + hp + '" rx="2" fill="var(--pumpe)"/>');
+      if (d.n) o.push('<text x="' + (x + w / 2) + '" y="' + (pt + h - hb - 4) + '" text-anchor="middle" style="font-weight:600">' + d.n + "</text>");
+      o.push('<rect x="' + (pl + i * bw) + '" y="' + pt + '" width="' + bw + '" height="' + h + '" fill="transparent"/></g>');
+      if (i % 5 === 4 || i === n - 1) o.push('<text x="' + (x + w / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + fKort.format(new Date(d.u * 1000)) + "</text>");
     });
     svg.style.color = "var(--tekst)";
-    svg.innerHTML = out.join("");
+    svg.innerHTML = o.join("");
   }
 
-  function tabell(R) {
+  function sammen(k, maks) {
+    var W = 180, rad = function (v, y, farge) {
+      return v ? '<rect x="0" y="' + y + '" width="' + Math.max(2, v / maks * W) + '" height="5" rx="2" fill="' + farge + '"/>' : "";
+    };
+    return '<svg width="' + W + '" height="21" viewBox="0 0 ' + W + ' 21" aria-hidden="true">' +
+      rad(k.plugg, 1, "var(--bio)") + rad(k.em, 8, "var(--em)") + rad(k.p, 15, "var(--pumpe)") + "</svg>";
+  }
+
+  function tabell() {
     var p = +$("periode").value, na = Date.now() / 1000;
-    var vis = p ? R.filter(function (r) { return r[0] > na - p * 86400; }) : R;
-    if (!vis.length) { $("tb").innerHTML = '<tr><td colspan="8" class="tom">Ingen kjøringer i perioden.</td></tr>'; return; }
+    var vis = K.filter(function (k) { return !p || k.u > na - p * 86400; }).reverse();
+    if (!vis.length) { $("tb").innerHTML = '<tr><td colspan="9" class="tom">Ingen kjøringer i perioden.</td></tr>'; return; }
+    var maks = Math.max.apply(null, vis.map(function (k) { return Math.max(k.bio, k.em, k.p); }));
     var html = [], forrige = "";
-    vis.forEach(function (r) {
-      var k = dagKey(r[0]);
-      if (k !== forrige) { forrige = k; html.push('<tr class="dag"><td colspan="8">' + esc(fDato.format(new Date(r[0] * 1000))) + '</td></tr>'); }
-      var kuttet = r[2] >= 15 && r[1] > r[2] + 2;
-      html.push("<tr><td>" + kl(r[0]) + "</td><td>" + kl(r[0] + r[1]) + "</td><td>" + sek(r[1]) + "</td><td><b>" + sek(r[2]) +
-        "</b></td><td>" + ml(r[2]) + "</td><td>" + ml(r[1]) + "</td><td>" + (r[3] || 0) + " W</td><td>" +
-        (kuttet ? '<span class="merke">kuttet</span>' : "") + "</td></tr>");
+    vis.forEach(function (k) {
+      var dk = dagKey(k.u);
+      if (dk !== forrige) { forrige = dk; html.push('<tr class="dag"><td colspan="9">' + esc(fDato.format(new Date(k.u * 1000))) + "</td></tr>"); }
+      var merke = k.p >= 15 && k.bio > k.p + 2 ? '<span class="merke">kuttet</span>' : k.bio < 8 ? '<span class="merke kort">kort</span>' : "";
+      html.push("<tr><td>" + kl(k.u) + "</td><td>" + kl(k.slutt) + "</td><td>" + (k.hvile == null ? "–" : sek(Math.max(0, k.hvile))) +
+        "</td><td>" + sek(k.plugg) + "</td><td>" + sek(k.em) + "</td><td><b>" + sek(k.p) + '</b></td><td class="bar">' + sammen(k, maks) +
+        "</td><td>" + ml(k.p) + "</td><td>" + merke + "</td></tr>");
     });
     $("tb").innerHTML = html.join("");
   }
 
   function csv() {
-    var linjer = ["dato;start;slutt;biovac_sek;pumpe_sek;ml_ca;topp_W;pare_W"];
-    rader().slice().reverse().forEach(function (r) {
-      linjer.push([dagKey(r[0]), kl(r[0]), kl(r[0] + r[1]), String(r[1]).replace(".", ","), String(r[2]).replace(".", ","), ml(r[2]), r[3], r[4]].join(";"));
-    });
+    var l = ["dato;start;slutt;hvilte_for_sek;biovac_plugg_sek;em_sek;pumpe_sek;ml_ca;topp_W"];
+    var n = function (v) { return v == null ? "" : String(v).replace(".", ","); };
+    K.forEach(function (k) { l.push([dagKey(k.u), kl(k.u), kl(k.slutt), n(k.hvile), n(k.plugg), n(k.em), n(k.p), ml(k.p), k.w].join(";")); });
     var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["\ufeff" + linjer.join("\r\n")], { type: "text/csv" }));
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + l.join("\r\n")], { type: "text/csv" }));
     a.download = "fk18-logg.csv"; a.click();
   }
 
-  $("periode").addEventListener("change", function () { if (data) tabell(rader()); });
+  $("vindu").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    vindu = +b.dataset.t;
+    [].forEach.call(this.children, function (c) { c.classList.toggle("valgt", c === b); });
+    if (data) tidslinje();
+  });
+  $("periode").addEventListener("change", function () { if (data) tabell(); });
   $("oppfrisk").addEventListener("click", hent);
   $("csv").addEventListener("click", csv);
   hent();
