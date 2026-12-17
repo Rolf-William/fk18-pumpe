@@ -1,0 +1,9 @@
+# Hemmeligheter – skal aldri i repoet
+web/fk18/inc/nokkel.php
+web/fk18/inc/admin.php
+_passord.txt
+*.lokal.js
+# Data fra serveren
+web/fk18/data/
+*.sqlite
+*.db

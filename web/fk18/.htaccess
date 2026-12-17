@@ -1,0 +1,8 @@
+# FK18-pumpelogg: ikke indekser, ikke vis mappelister
+Options -Indexes
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+<FilesMatch "\.(sqlite|db|json|txt|md)$">
+  Require all denied
+</FilesMatch>
