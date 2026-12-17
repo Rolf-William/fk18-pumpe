@@ -10,21 +10,16 @@
 <style>
   :root { --bg:#eef2f0; --kort:#fff; --tekst:#16201c; --svak:#66716b; --linje:#dde3df;
           --bio:#7fb69a; --em:#e0a64a; --pumpe:#2f6f9f; --hvile:#c9d3ce; --ok:#2e8b57; --adv:#c27a00;
-          --topp1:#16384f; --topp2:#2f6f9f; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#101513; --kort:#1a211e; --tekst:#e6ece9; --svak:#97a29c; --linje:#2b3430;
-            --bio:#5fa07f; --em:#d39a3e; --pumpe:#6aa8d8; --hvile:#33403a; --ok:#5fbf86; --adv:#e0a040;
-            --topp1:#0d2131; --topp2:#1f4b6b; }
-  }
+          --topp1:#e7f0f6; --topp2:#f7fafc; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--tekst);
          font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  header { background:linear-gradient(120deg,var(--topp1),var(--topp2)); color:#fff; }
+  header { background:linear-gradient(120deg,var(--topp1),var(--topp2)); color:var(--tekst); border-bottom:1px solid var(--linje); }
   header .inn { max-width:1060px; margin:0 auto; padding:22px 16px 26px; display:flex; gap:18px; align-items:center; }
   header svg { flex:none; }
   header h1 { margin:0; font-size:1.6rem; letter-spacing:.2px; }
-  header p { margin:3px 0 0; opacity:.8; }
-  main { max-width:1060px; margin:-14px auto 0; padding:0 16px 60px; }
+  header p { margin:3px 0 0; color:var(--svak); }
+  main { max-width:1060px; margin:16px auto 0; padding:0 16px 60px; }
   .rad { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:14px; }
   .kort { background:var(--kort); border:1px solid var(--linje); border-radius:12px; padding:12px 14px;
           box-shadow:0 1px 2px rgba(0,0,0,.04); }
@@ -50,31 +45,303 @@
   th { font-size:.75rem; color:var(--svak); font-weight:600; text-transform:uppercase; letter-spacing:.3px; }
   td:first-child, th:first-child { text-align:left; }
   tr.dag td { font-weight:650; text-align:left; color:var(--svak); font-size:.82rem; padding-top:14px; border-bottom:2px solid var(--linje); }
-  td.bar { width:190px; min-width:140px; }
+  td.bar { width:150px; min-width:120px; }
   .merke { font-size:.72rem; padding:1px 7px; border-radius:9px; border:1px solid var(--adv); color:var(--adv); }
   .merke.kort { border-color:var(--svak); color:var(--svak); }
   .verktoy { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   .verktoy button, select { font:inherit; font-size:.85rem; padding:4px 10px; border-radius:6px; border:1px solid var(--linje); background:var(--kort); color:var(--tekst); cursor:pointer; }
   .tom { padding:24px; color:var(--svak); text-align:center; }
+  .live { display:none; align-items:center; gap:14px; background:var(--kort); border:2px solid var(--ok);
+          border-radius:12px; padding:12px 16px; margin-bottom:12px; }
+  .live.vis { display:flex; }
+  .live .puls { width:16px; height:16px; border-radius:50%; background:var(--ok); flex:none;
+                animation:puls 1.4s ease-out infinite; }
+  @keyframes puls { 0% { box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent); }
+                    100% { box-shadow:0 0 0 14px transparent; } }
+  .live b { font-size:1.15rem; }
+  .live span.s { color:var(--svak); font-size:.88rem; }
+  .anlegg { width:100%; height:auto; display:block; border-radius:8px; }
+  .anlegg .lbl { font-size:12px; fill:#3d4650; font-weight:500; }
+  .anlegg .lbl.stor { font-size:15px; font-weight:650; fill:#1f2a33; }
+  .anlegg .lbl.liten { font-size:10px; }
+  .anlegg .lbl.lys { fill:#e9efe9; }
+  .anlegg .lcd { font:600 12px ui-monospace,Consolas,monospace; fill:#7fe0a0; }
+  .anlegg .etikett { font-size:17px; font-weight:800; fill:#173e6d; }
+  .anlegg .led { fill:#9aa1a6; } .anlegg .plugled { fill:#c3c7cb; } .anlegg .paere { fill:#e6e1cf; }
+  .anlegg .glod, .anlegg .flyt, .anlegg .drapper, .anlegg .fk18sky { opacity:0; transition:opacity .4s; }
+  .anlegg.bio-on .led { fill:#2fbf5f; } .anlegg.bio-on .plugled { fill:#1d8fd1; } .anlegg.bio-on .paere { fill:#fff3b0; }
+  .anlegg.bio-on .glod { opacity:1; }
+  .anlegg.bio-on .flyt { opacity:1; stroke-dasharray:10 14; animation:flyt .9s linear infinite; }
+  .anlegg.bio-on .vifteblad { animation:snurr .4s linear infinite; }
+  .anlegg.pump-on .drapper, .anlegg.pump-on .fk18sky { opacity:1; }
+  .anlegg.pump-on .rotor { animation:snurr .6s linear infinite; transform-origin:621px 156px; }
+  .anlegg .bobler circle { animation:bobl 3s linear infinite; }
+  .anlegg .bobler circle:nth-child(2n) { animation-delay:-1.2s; } .anlegg .bobler circle:nth-child(3n) { animation-delay:-2.1s; }
+  @keyframes flyt { to { stroke-dashoffset:-24; } }
+  @keyframes snurr { to { transform:rotate(360deg); } }
+  @keyframes bobl { 0% { transform:translateY(0); opacity:.8; } 100% { transform:translateY(-160px); opacity:0; } }
+  .anleggstatus { display:flex; gap:18px; flex-wrap:wrap; color:var(--svak); font-size:.88rem; margin-top:8px; }
+  .anleggstatus b { color:var(--tekst); }
+  details.styring > summary { list-style:none; cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+    font-weight:600; padding:8px 14px; border:1px solid var(--linje); border-radius:8px; background:var(--kort); }
+  details.styring > summary::-webkit-details-marker { display:none; }
+  .moduser { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin:6px 0 14px; }
+  .moduser button { text-align:left; border:1px solid var(--linje); background:var(--bg); color:var(--tekst); border-radius:10px;
+    padding:9px 11px; cursor:pointer; font:inherit; }
+  .moduser button b { display:block; font-size:.95rem; }
+  .moduser button span { color:var(--svak); font-size:.8rem; }
+  .moduser button.aktiv { border:2px solid var(--pumpe); background:#eaf2f9; }
+  .moduser button.ferie.aktiv { border-color:var(--adv); background:#fff4e2; }
+  .modusmerke { font-weight:600; padding:2px 9px; border-radius:9px; background:#eaf2f9; color:var(--pumpe); font-size:.85rem; }
+  .modusmerke.ferie { background:#fff4e2; color:var(--adv); }
+  details.styring[open] > summary { margin-bottom:10px; }
   .notat { color:var(--svak); font-size:.82rem; margin:10px 2px 0; }
+  .pwrad { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:2px 0 12px; }
+  .pwrad input { padding:7px 10px; border:1px solid var(--linje); border-radius:8px; font:inherit; }
+  .pwrad span { color:var(--svak); font-size:.85rem; }
+  details.avansert { margin-top:14px; border-top:1px solid var(--linje); padding-top:10px; }
+  details.avansert > summary { cursor:pointer; color:var(--svak); font-size:.9rem; }
+  details.avansert[open] > summary { margin-bottom:10px; }
+  .kutt { display:block; }
+  .kutt label { display:inline-flex; align-items:center; gap:6px; margin-right:6px; }
+  .kutt .stor { font-size:1.6rem; font-weight:650; font-variant-numeric:tabular-nums; }
+  .kutt form { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .kutt input { font:inherit; padding:6px 9px; border-radius:6px; border:1px solid var(--linje); background:var(--bg); color:var(--tekst); }
+  .kutt input[type=number] { width:90px; }
+  .kutt input[type=password] { width:170px; }
+  .kutt button { font:inherit; padding:6px 14px; border-radius:6px; border:0; background:var(--pumpe); color:#fff; cursor:pointer; }
+  .melding { font-size:.85rem; margin-top:6px; min-height:1.2em; }
+  .melding.ok { color:var(--ok); } .melding.feil { color:#c0392b; }
 </style>
 </head>
 <body>
 <header><div class="inn">
   <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true">
-    <circle cx="27" cy="27" r="26" fill="rgba(255,255,255,.12)"/>
-    <path d="M27 11c6 8 11 14 11 20a11 11 0 0 1-22 0c0-6 5-12 11-20z" fill="#9fd3ff"/>
+    <circle cx="27" cy="27" r="26" fill="#dbe9f3"/>
+    <path d="M27 11c6 8 11 14 11 20a11 11 0 0 1-22 0c0-6 5-12 11-20z" fill="#2f6f9f"/>
     <path d="M22 31a5 5 0 0 0 5 5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
   </svg>
   <div><h1>FK18-pumpelogg</h1><p>Biovac renseanlegg · doseringspumpe for fellingskjemikalie · norsk tid</p></div>
 </div></header>
 <main>
+  <div class="live" id="live"><div class="puls"></div>
+    <div><b id="liveT">Biovac går nå</b><br><span class="s" id="liveS"></span></div></div>
   <div class="rad">
-    <div class="kort"><div class="t">Shelly sist hørt</div><div class="v" id="sist">–</div><div class="s" id="sistS"></div></div>
+    <div class="kort"><div class="t">Shelly EM sist hørt</div><div class="v" id="sist">–</div><div class="s" id="sistS"></div></div>
+    <div class="kort"><div class="t">Shelly Plug sist svarte</div><div class="v" id="plugSist">–</div><div class="s" id="plugSistS">har bare strøm når Biovac går</div></div>
     <div class="kort"><div class="t">Siste kjøring</div><div class="v" id="siste">–</div><div class="s" id="sisteS"></div></div>
     <div class="kort"><div class="t">Hvilt siden</div><div class="v" id="hvile">–</div><div class="s" id="hvileS"></div></div>
     <div class="kort"><div class="t">Siste 7 døgn</div><div class="v" id="uke">–</div><div class="s" id="ukeS"></div></div>
   </div>
+
+  <section class="panel">
+    <div class="ph"><h2>Anlegget</h2><span class="s" id="anleggTid" style="color:var(--svak);font-size:.85rem"></span></div>
+    <svg class="anlegg" id="anlegg" viewBox="0 0 1200 560" role="img" aria-label="Renseanlegget: dobbelttank med styreskap, FK18-kanne, doseringspumpe på tank 2 og to tønner for tørrstoff">
+  <defs>
+    <linearGradient id="gGulv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d2c4"/><stop offset="1" stop-color="#eee9df"/></linearGradient>
+    <linearGradient id="gPE" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#cfcabb"/><stop offset=".12" stop-color="#ece8dc"/><stop offset=".45" stop-color="#fbfaf4"/>
+      <stop offset=".85" stop-color="#e6e1d3"/><stop offset="1" stop-color="#c4bfb0"/>
+    </linearGradient>
+    <linearGradient id="gPEtopp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfcf7"/><stop offset="1" stop-color="#e3ded0"/></linearGradient>
+    <linearGradient id="gNivaa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c9480" stop-opacity=".28"/><stop offset="1" stop-color="#7d755f" stop-opacity=".38"/></linearGradient>
+    <linearGradient id="gSvart" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55595d"/><stop offset=".4" stop-color="#1e2124"/><stop offset="1" stop-color="#0c0d0e"/></linearGradient>
+    <linearGradient id="gSvartV" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c0d0e"/><stop offset=".45" stop-color="#4a4e52"/><stop offset="1" stop-color="#121314"/></linearGradient>
+    <linearGradient id="gBla" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#14237a"/><stop offset=".3" stop-color="#2d45c4"/><stop offset=".5" stop-color="#4a63e0"/><stop offset="1" stop-color="#101c63"/>
+    </linearGradient>
+    <linearGradient id="gStal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f6a52"/><stop offset=".5" stop-color="#a7a180"/><stop offset="1" stop-color="#5e5a45"/></linearGradient>
+    <linearGradient id="gSkap" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d4d7da"/><stop offset=".5" stop-color="#f6f7f8"/><stop offset="1" stop-color="#c2c6ca"/></linearGradient>
+    <linearGradient id="gKanne" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e2e0d8"/><stop offset=".45" stop-color="#ffffff"/><stop offset="1" stop-color="#cfccc2"/></linearGradient>
+    <linearGradient id="gPumpe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f2f3"/><stop offset="1" stop-color="#b9bec3"/></linearGradient>
+    <radialGradient id="gLys" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff2b0" stop-opacity=".95"/><stop offset="1" stop-color="#fff2b0" stop-opacity="0"/></radialGradient>
+    <filter id="fSkygge" x="-30%" y="-50%" width="160%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+    <clipPath id="cT1"><rect x="150" y="190" width="270" height="290" rx="46"/></clipPath>
+    <clipPath id="cT2"><rect x="420" y="190" width="270" height="290" rx="46"/></clipPath>
+  </defs>
+
+  <!-- gulv, ingen vegger -->
+  <rect width="1200" height="560" fill="#fbfaf7"/>
+  <polygon points="0,440 1200,440 1200,560 0,560" fill="url(#gGulv)"/>
+  <line x1="0" y1="440" x2="1200" y2="440" stroke="#cdc5b4"/>
+
+  <!-- skygger -->
+  <g filter="url(#fSkygge)" fill="#3a3122" opacity=".28">
+    <ellipse cx="420" cy="486" rx="290" ry="20"/><ellipse cx="880" cy="534" rx="170" ry="14"/><ellipse cx="470" cy="545" rx="50" ry="8"/>
+    <ellipse cx="70" cy="525" rx="40" ry="7"/>
+  </g>
+
+  <!-- TØNNER på stålstativ -->
+  <g>
+    <rect x="740" y="400" width="10" height="132" fill="url(#gStal)"/><rect x="1010" y="400" width="10" height="132" fill="url(#gStal)"/>
+    <rect x="770" y="410" width="8" height="112" fill="#6f6a52"/><rect x="985" y="410" width="8" height="112" fill="#6f6a52"/>
+    <rect x="736" y="398" width="288" height="10" fill="#8f896c"/><rect x="736" y="470" width="288" height="7" fill="#7d7860"/>
+    <rect x="736" y="522" width="288" height="9" fill="#8f896c"/>
+    <g id="tonne">
+      <path d="M752 238 Q750 320 754 396 H876 Q880 320 878 238 Z" fill="url(#gBla)"/>
+      <ellipse cx="815" cy="238" rx="63" ry="12" fill="#1b1c1f"/><ellipse cx="815" cy="233" rx="63" ry="11" fill="#2b2d31"/>
+      <rect x="752" y="236" width="126" height="8" fill="#a9adb2"/>
+      <g fill="none" stroke="#0e1650" stroke-opacity=".5" stroke-width="3"><path d="M752 290 Q815 300 878 290"/><path d="M753 350 Q815 360 877 350"/></g>
+      <rect x="752" y="308" width="126" height="26" fill="#fff" opacity=".93"/>
+      <rect x="760" y="250" width="12" height="140" rx="5" fill="#fff" opacity=".16"/>
+    </g>
+    <text x="815" y="326" text-anchor="middle" class="lbl">tørrstoff 1</text>
+    <use href="#tonne" x="137"/>
+    <text x="952" y="326" text-anchor="middle" class="lbl">tørrstoff 2</text>
+  </g>
+  <!-- slanger fra tank til tønnene -->
+  <path d="M640 196 C700 150 760 180 800 226" fill="none" stroke="#1c1d1f" stroke-width="5"/>
+  <path d="M660 186 C760 120 900 150 940 226" fill="none" stroke="#d8dbde" stroke-width="7"/>
+  <path d="M660 186 C760 120 900 150 940 226" fill="none" stroke="#f4f5f6" stroke-width="3"/>
+
+  <!-- DOBBELTTANK (hvit PE) -->
+  <g>
+    <rect x="150" y="190" width="270" height="290" rx="46" fill="url(#gPE)" stroke="#bdb7a6"/>
+    <rect x="420" y="190" width="270" height="290" rx="46" fill="url(#gPE)" stroke="#bdb7a6"/>
+    <!-- vannstand som skinner gjennom plasten -->
+    <g clip-path="url(#cT1)"><path class="bolge" d="M140 268 Q200 262 260 268 T380 268 T440 268 V490 H140 Z" fill="url(#gNivaa)"/></g>
+    <g clip-path="url(#cT2)"><path class="bolge b2" d="M410 254 Q470 248 530 254 T650 254 T710 254 V490 H410 Z" fill="url(#gNivaa)"/></g>
+    <!-- forsterkninger og bein -->
+    <g fill="none" stroke="#c9c3b2" stroke-width="3"><path d="M170 300 H400"/><path d="M170 400 H400"/><path d="M440 300 H670"/><path d="M440 400 H670"/></g>
+    <rect x="176" y="476" width="70" height="10" rx="3" fill="#d6d1c3"/><rect x="324" y="476" width="70" height="10" rx="3" fill="#d6d1c3"/>
+    <rect x="446" y="476" width="70" height="10" rx="3" fill="#d6d1c3"/><rect x="594" y="476" width="70" height="10" rx="3" fill="#d6d1c3"/>
+    <rect x="160" y="210" width="18" height="250" rx="8" fill="#fff" opacity=".5"/><rect x="430" y="210" width="18" height="250" rx="8" fill="#fff" opacity=".5"/>
+    <!-- topp -->
+    <path d="M168 196 Q285 172 404 196" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>
+    <path d="M438 196 Q555 172 674 196" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>
+    <!-- lokk -->
+    <ellipse cx="245" cy="190" rx="58" ry="12" fill="#0f1011"/><rect x="187" y="176" width="116" height="14" fill="#1d1f21"/><ellipse cx="245" cy="176" rx="58" ry="12" fill="#2c2f32"/>
+    <ellipse cx="555" cy="190" rx="58" ry="12" fill="#0f1011"/><rect x="497" y="176" width="116" height="14" fill="#1d1f21"/><ellipse cx="555" cy="176" rx="58" ry="12" fill="#2c2f32"/>
+    <text x="285" y="458" text-anchor="middle" class="lbl stor">Tank 1</text>
+    <text x="580" y="458" text-anchor="middle" class="lbl stor">Tank 2 · får FK18</text>
+  </g>
+
+  <!-- STYRESKAP på toppen -->
+  <g>
+    <rect x="368" y="78" width="104" height="112" rx="5" fill="url(#gSkap)" stroke="#9aa1a6"/>
+    <rect x="378" y="88" width="84" height="48" rx="3" fill="#2e3a44"/>
+    <text x="420" y="107" text-anchor="middle" class="lcd">BIOVAC</text>
+    <text x="420" y="126" text-anchor="middle" class="lcd" id="lcd2">HVILER</text>
+    <g fill="#9aa1a6"><rect x="380" y="146" width="8" height="18" rx="2"/><rect x="392" y="146" width="8" height="18" rx="2"/><rect x="404" y="146" width="8" height="18" rx="2"/><rect x="416" y="146" width="8" height="18" rx="2"/></g>
+    <circle class="led" cx="452" cy="154" r="5"/>
+    <g fill="#2b2f33"><rect x="380" y="186" width="4" height="12"/><rect x="396" y="186" width="4" height="12"/><rect x="412" y="186" width="4" height="12"/><rect x="440" y="186" width="4" height="12"/></g>
+    <text x="420" y="70" text-anchor="middle" class="lbl stor">Styreskap</text>
+    <!-- Shelly EM -->
+    <rect x="478" y="100" width="34" height="50" rx="4" fill="#fafafa" stroke="#9aa1a6"/>
+    <rect x="483" y="107" width="24" height="7" rx="2" fill="#1d8fd1"/>
+    <text x="495" y="130" text-anchor="middle" class="lbl liten">Shelly</text><text x="495" y="142" text-anchor="middle" class="lbl liten">EM</text>
+  </g>
+
+  <!-- svart rørføring (overpumping) -->
+  <path d="M100 222 H330 Q352 222 352 200 Q352 186 368 186" fill="none" stroke="url(#gSvart)" stroke-width="22" stroke-linecap="round"/>
+  <path d="M352 222 H452 Q476 222 476 246 V500" fill="none" stroke="url(#gSvartV)" stroke-width="24"/>
+  <path class="flyt" d="M110 222 H452 Q476 222 476 246 V500" fill="none" stroke="#8fb3ad" stroke-width="4" stroke-linecap="round"/>
+  <rect x="92" y="208" width="18" height="28" rx="4" fill="#111"/>
+  <!-- ventilblokk -->
+  <rect x="404" y="300" width="34" height="50" rx="8" fill="#151617"/><path d="M438 330 Q470 320 470 300" stroke="#26282b" stroke-width="12" fill="none"/>
+  <rect x="412" y="356" width="18" height="34" rx="6" fill="#1d1f21"/><circle cx="436" cy="372" r="4" fill="#d9592b"/>
+  <!-- svart beholder foran -->
+  <path d="M444 476 H508 V540 Q476 552 444 540 Z" fill="url(#gSvartV)"/><ellipse cx="476" cy="476" rx="32" ry="8" fill="#2a2c2f"/><ellipse cx="476" cy="470" rx="20" ry="6" fill="#151617"/>
+
+  <!-- FK18-kanne i kurv på stativ (venstre) -->
+  <g>
+    <rect x="58" y="300" width="8" height="226" fill="#9aa1a6"/><ellipse cx="62" cy="526" rx="26" ry="5" fill="#8b9297"/>
+    <rect x="18" y="306" width="96" height="6" fill="#b9bec3"/>
+    <path d="M22 236 H110 Q116 236 116 244 V300 Q116 306 110 306 H22 Q16 306 16 300 V244 Q16 236 22 236 Z" fill="url(#gKanne)" stroke="#c9c6bc"/>
+    <g stroke="#c7ccd1" stroke-width="1.2"><path d="M16 290 H116"/><path d="M16 300 H116"/><path d="M30 284 V306 M50 284 V306 M70 284 V306 M90 284 V306 M110 284 V306"/></g>
+    <rect x="34" y="226" width="22" height="12" rx="3" fill="#e9e9e9" stroke="#c9c6bc"/>
+    <path d="M78 236 V222 H100 V236" fill="none" stroke="#d5d2c8" stroke-width="5"/>
+    <text x="66" y="268" text-anchor="middle" class="etikett">FK18</text>
+    <text x="66" y="282" text-anchor="middle" class="lbl liten">fellingsmiddel</text>
+  </g>
+
+  <!-- doseringsslange: kanne -> pumpe på tank 2 -->
+  <path id="slange" d="M45 226 C45 120 120 40 260 40 H590 C610 40 620 52 620 70 V138" fill="none" stroke="#f4f2ea" stroke-width="5" stroke-linecap="round"/>
+  <path d="M45 226 C45 120 120 40 260 40 H590 C610 40 620 52 620 70 V138" fill="none" stroke="#c9c2a8" stroke-width="1.2" opacity=".8"/>
+  <g class="drapper" fill="#d39a2a">
+    <circle r="4"><animateMotion dur="2.6s" repeatCount="indefinite" begin="0s"><mpath href="#slange"/></animateMotion></circle>
+    <circle r="4"><animateMotion dur="2.6s" repeatCount="indefinite" begin="-0.65s"><mpath href="#slange"/></animateMotion></circle>
+    <circle r="4"><animateMotion dur="2.6s" repeatCount="indefinite" begin="-1.3s"><mpath href="#slange"/></animateMotion></circle>
+    <circle r="4"><animateMotion dur="2.6s" repeatCount="indefinite" begin="-1.95s"><mpath href="#slange"/></animateMotion></circle>
+    <circle r="3.5" cx="600" cy="176"><animate attributeName="cy" from="170" to="190" dur="0.7s" repeatCount="indefinite"/></circle>
+  </g>
+  <!-- doseringspumpe på lokket til tank 2 -->
+  <g>
+    <rect x="590" y="136" width="62" height="40" rx="6" fill="url(#gPumpe)" stroke="#8b9297"/>
+    <circle cx="621" cy="156" r="13" fill="#e9ecef" stroke="#7c8388" stroke-width="2"/>
+    <g class="rotor"><line x1="621" y1="145" x2="621" y2="167" stroke="#4a5056" stroke-width="3"/><line x1="610" y1="156" x2="632" y2="156" stroke="#4a5056" stroke-width="3"/></g>
+    <circle cx="621" cy="156" r="3" fill="#4a5056"/>
+    <rect x="598" y="174" width="6" height="8" fill="#f4f2ea"/>
+    <text x="664" y="152" class="lbl">dosérpumpe</text>
+  </g>
+
+  <!-- skjøteledning på gulvet: Shelly Plug, pære, vifte -->
+  <path d="M520 150 C560 150 700 200 700 300 V470 C700 490 690 500 670 506" fill="none" stroke="#2b2f33" stroke-width="3"/>
+  <rect x="560" y="498" width="128" height="20" rx="5" fill="#f1f2f3" stroke="#a5abb0"/>
+  <circle cx="580" cy="508" r="4" fill="#5c6166"/><circle cx="606" cy="508" r="4" fill="#5c6166"/>
+  <rect x="628" y="486" width="34" height="34" rx="7" fill="#fdfdfd" stroke="#9aa1a6"/>
+  <circle class="plugled" cx="645" cy="495" r="3"/>
+  <text x="645" y="541" text-anchor="middle" class="lbl liten">Shelly Plug</text>
+  <path d="M645 486 C645 400 690 300 690 230 C690 200 660 180 652 176" fill="none" stroke="#2b2f33" stroke-width="2.5"/>
+  <circle class="glod" cx="532" cy="508" r="36" fill="url(#gLys)"/>
+  <path d="M576 508 C565 508 556 508 548 508" fill="none" stroke="#2b2f33" stroke-width="3"/>
+  <circle class="paere" cx="530" cy="508" r="10"/><rect x="538" y="503" width="9" height="10" rx="2" fill="#8b9297"/>
+  <text x="530" y="534" text-anchor="middle" class="lbl liten">pære</text>
+  <path d="M606 512 C606 525 620 528 625 528" fill="none" stroke="#2b2f33" stroke-width="2"/>
+  <g transform="translate(1100,490)">
+    <rect x="-4" y="0" width="8" height="40" fill="#8b9297"/><ellipse cx="0" cy="42" rx="20" ry="5" fill="#8b9297"/>
+    <circle r="26" fill="#fff" stroke="#9aa1a6" stroke-width="2"/>
+    <g class="vifteblad" fill="#b8c3cc"><ellipse cx="0" cy="-12" rx="6" ry="12"/><ellipse cx="0" cy="12" rx="6" ry="12"/><ellipse cx="-12" cy="0" rx="12" ry="6"/><ellipse cx="12" cy="0" rx="12" ry="6"/></g>
+    <circle r="4" fill="#6a7075"/>
+  </g>
+  <path d="M688 510 C800 540 1000 545 1080 530" fill="none" stroke="#2b2f33" stroke-width="2"/>
+  <text x="1100" y="455" text-anchor="middle" class="lbl liten">vifte</text>
+</svg>
+    <div class="anleggstatus"><span>Biovac: <b id="stBio">–</b></span><span>Doseringspumpe: <b id="stPumpe">–</b></span><span>Effekt nå: <b id="stW">–</b></span></div>
+  </section>
+
+  <details class="styring panel" style="margin-top:14px">
+    <summary>⚙ Styring av pumpa <span class="modusmerke" id="modusMerke">–</span></summary>
+  <section>
+    <div class="pwrad"><input type="password" id="kPw" placeholder="Passord" autocomplete="current-password"><span>Skriv passordet, og velg modus.</span></div>
+    <div class="t" style="color:var(--svak);font-size:.8rem;text-transform:uppercase;letter-spacing:.4px">Modus</div>
+    <div class="moduser" id="moduser">
+      <button type="button" class="ferie" data-m="ferie"><b>Feriemodus</b><span>én siste dosering, så 0 ml</span></button>
+      <button type="button" class="ferie" data-m="ferie0"><b>Feriemodus nå</b><span>stopp dosering med en gang</span></button>
+      <button type="button" data-m="1"><b>1 person</b><span>15 s · ca. 25–30 ml/døgn</span></button>
+      <button type="button" data-m="2"><b>2 personer</b><span>30 s · ca. 55 ml/døgn · normal</span></button>
+      <button type="button" data-m="3"><b>Besøk, 3 pers.</b><span>45 s · ca. 85 ml/døgn</span></button>
+      <button type="button" data-m="4"><b>Besøk, 4 pers.</b><span>60 s · ca. 115 ml/døgn</span></button>
+      <button type="button" data-m="5"><b>Fullt hus, 5 pers.</b><span>72 s · ca. 135–140 ml/døgn</span></button>
+    </div>
+    <div class="melding" id="kMeld"></div>
+    <div class="kutt">
+      <div>
+        <div class="kort" style="border:0;padding:0;box-shadow:none">
+          <div class="t">Pluggen kutter nå etter</div><div class="stor" id="kNa">–</div>
+          <div class="s" id="kNaS"></div>
+          <div class="t" style="margin-top:10px">Neste Biovac-kjøring</div><div class="stor" id="kNeste">–</div>
+          <div class="s" id="kNesteS"></div>
+        </div>
+        <div class="s" id="kBio" style="margin-top:8px;color:var(--svak);font-size:.85rem"></div>
+      </div>
+    </div>
+    <details class="avansert">
+      <summary>Avansert: egen kuttetid, sperre, hopp over neste</summary>
+      <div class="kutt">
+        <form id="kForm" autocomplete="off">
+          <label>Manuelt: kutt etter <input type="number" id="kSek" min="0" max="600" step="1" required> s</label>
+          <label>Dosér hver <input type="number" id="kN" min="1" max="20" step="1" value="1" required>. kjøring</label>
+          <label>Sperre etter dosering <input type="number" id="kSp" min="0" max="1440" step="1" value="30" required> min</label>
+          <button type="submit">Lagre</button>
+          <button type="button" id="kHopp" style="background:var(--adv)">Hopp over neste kjøring</button>
+          <button type="button" id="kAngre" style="background:var(--svak);display:none">Angre hopp</button>
+        </form>
+        <p class="notat" style="margin-top:4px">Kutt 0 = ikke kutt. Pluggen har bare strøm når Biovac går, så Shelly henter innstillingene og stiller inn pluggen i starten av hver kjøring. Ny kuttetid gjelder fra kjøringen etter. Skal en kjøring hoppes over og pluggen ikke er forhåndsinnstilt, slår Shelly den av så snart den svarer, så pumpa går da bare 3–6 s. Sperre: starter Biovac igjen før sperretida er ute, får pumpa ikke gå. Med sperre på står pluggen forhåndsinnstilt AV, og Shelly slår den på når dosering er tillatt (pumpa starter da 3–6 s etter Biovac).</p>
+      </div>
+    </details>
+  </section>
+  </details>
 
   <section class="panel">
     <div class="ph"><h2>Tidslinje</h2>
@@ -123,8 +390,8 @@
   function sek(s) {
     if (s == null) return "–";
     if (s < 60) return (Math.round(s * 10) / 10).toString().replace(".", ",") + " s";
-    if (s < 3600) { var m = Math.floor(s / 60); return m + " min " + Math.round(s - m * 60) + " s"; }
-    if (s < 172800) { var t = Math.floor(s / 3600); return t + " t " + Math.round((s - t * 3600) / 60) + " min"; }
+    if (s < 3600) { var r = Math.round(s), m = Math.floor(r / 60); return m + " min " + (r - m * 60) + " s"; }
+    if (s < 172800) { var mm = Math.round(s / 60), t = Math.floor(mm / 60); return t + " t " + (mm - t * 60) + " min"; }
     return Math.round(s / 86400 * 10) / 10 + " døgn";
   }
   function siden(u) {
@@ -142,7 +409,7 @@
     K = r.map(function (x) {
       var plugg = x[5] == null ? null : +x[5];
       var bio = plugg != null ? Math.max(plugg, x[1]) : x[1];
-      return { u: x[0], em: +x[1], p: +x[2], w: x[3], plugg: plugg, bio: bio, slutt: x[0] + bio };
+      return { u: x[0], em: +x[1], p: +x[2], w: x[3], plugg: plugg, bio: bio, slutt: x[0] + bio, paa: x[6], kilde: x[7] };
     });
     for (var i = 0; i < K.length; i++) K[i].hvile = i ? K[i].u - K[i - 1].slutt : null;
   }
@@ -154,12 +421,36 @@
       .catch(function (e) { $("tb").innerHTML = '<tr><td colspan="9" class="tom">Fikk ikke hentet loggen (' + esc(e.message) + ").</td></tr>"; });
   }
 
+  function live() {
+    var s = data.status || {}, na = Date.now() / 1000;
+    var gaar = s.biovac_paa && +s.biovac_paa === 1 && s.sist && na - s.sist < 15 * 60;
+    $("live").classList.toggle("vis", !!gaar);
+    var pumper = gaar && +s.pumpe_paa === 1;
+    var a = $("anlegg");
+    a.classList.toggle("bio-on", !!gaar); a.classList.toggle("pump-on", !!pumper);
+    $("lcd2").textContent = gaar ? (pumper ? "DOSERER" : "KJØRER") : "HVILER";
+    $("stBio").textContent = gaar ? "går" : "hviler";
+    $("stPumpe").textContent = pumper ? "doserer FK18" : "står";
+    $("stW").textContent = s.watt != null ? Math.round(+s.watt) + " W" : "–";
+    $("anleggTid").textContent = s.sist ? "status fra Shelly kl. " + kl(s.sist) : "";
+    if (s.plugg_sist) {
+      $("plugSist").textContent = siden(s.plugg_sist);
+      $("plugSistS").textContent = "kl. " + kl(+s.plugg_sist) + " · har bare strøm når Biovac går";
+    } else { $("plugSist").textContent = "ikke ennå"; }
+    if (!gaar) return;
+    var st = s.startet || s.sist;
+    $("liveT").textContent = "Biovac går nå · " + sek(Math.max(0, Math.round(na - st)));
+    $("liveS").textContent = "startet kl. " + kl(st) + " · pumpa " + (+s.pumpe_paa ? "går" : "står") +
+      " · oppdateres hvert 15. sekund";
+  }
+
   function tegn() {
     var na = Date.now() / 1000, s = data.status;
+    live();
     if (s && s.sist) {
       var gammel = na - s.sist > 3 * 3600;
       $("sist").innerHTML = '<span class="prikk ' + (gammel ? "adv" : "ok") + '"></span>' + esc(siden(s.sist));
-      $("sistS").textContent = "kl. " + kl(s.sist) + (gammel ? " · sjekk Shelly" : " · livstegn hver time");
+      $("sistS").textContent = "kl. " + kl(s.sist) + (gammel ? " · sjekk Shelly EM" : " · sender livstegn hver time");
     } else { $("sist").textContent = "aldri"; $("sistS").textContent = "Shelly har ikke sendt noe ennå"; }
     if (K.length) {
       var e = K[K.length - 1];
@@ -172,8 +463,80 @@
     var pu = uke.reduce(function (a, k) { return a + k.p; }, 0);
     $("uke").textContent = uke.length + " kjøringer";
     $("ukeS").textContent = sek(pu) + " pumpetid · ca. " + ml(pu) + " ml";
-    tidslinje(); graf(); tabell();
+    tidslinje(); graf(); tabell(); kutt();
   }
+
+  function kutt() {
+    var s = data.status || {}, o = data.onsket, na = s.kutt_sek;
+    $("kNa").textContent = na == null ? "ukjent" : (+na === 0 ? "ikke kutt" : sek(+na));
+    if (o && o.kutt_sek != null && (na == null || +o.kutt_sek !== +na)) {
+      $("kNaS").innerHTML = '<span class="prikk adv"></span>Ønsket ' + esc(+o.kutt_sek === 0 ? "ikke kutt" : sek(+o.kutt_sek)) +
+        " (lagret kl. " + kl(o.endret) + ") – venter på at Biovac starter";
+    } else {
+      $("kNaS").textContent = na == null ? "Shelly har ikke lest pluggen ennå" : "bekreftet av Shelly";
+    }
+    var t = K.filter(function (k) { return k.plugg != null; }).slice(-10).map(function (k) { return k.plugg; }).sort(function (a, b) { return a - b; });
+    $("kBio").textContent = t.length ? "Biovac har vært på i median " + sek(t[Math.floor(t.length / 2)]) + " de siste " + t.length + " gangene (målt med pluggen)." : "";
+    if (!$("kSek").value) { var v = o && o.kutt_sek != null ? o.kutt_sek : na; if (v != null) $("kSek").value = Math.round(+v); }
+    if (o && !kNSatt) { $("kN").value = o.hver_n || 1; $("kSp").value = o.sperre_min || 0; kNSatt = true; }
+    var sisteIgjen = o && o.pause && o.siste_forst && !(s.siste_dose > o.endret);
+    var pause = o && o.pause && !sisteIgjen;
+    $("modusMerke").textContent = sisteIgjen ? "Feriemodus – én siste dosering igjen" : pause ? "Feriemodus – doserer ikke" : ((o && o.modus) || "standard");
+    $("modusMerke").className = "modusmerke" + (o && o.pause ? " ferie" : "");
+    [].forEach.call($("moduser").children, function (b) {
+      var m = MODUS[b.dataset.m]; b.classList.toggle("aktiv", !!(o && o.modus === m.navn && !!o.pause === !!m.pause));
+    });
+    var hoppVenter = o && o.hopp_id > (s.hopp_brukt || 0);
+    var nesteP = hoppVenter ? false : (s.neste_pumper == null ? null : !!+s.neste_pumper);
+    var tidligst = (o && o.sperre_min > 0 && s.siste_dose) ? s.siste_dose + o.sperre_min * 60 : 0;
+    if (pause) nesteP = false;
+    $("kNeste").textContent = pause ? "doseres ikke" : (nesteP === false ? "hoppes over" : "doseres") +
+      (nesteP !== false && tidligst > Date.now() / 1000 ? " etter kl. " + fHM.format(new Date(tidligst * 1000)) : "");
+    $("kNesteS").textContent = pause ? "feriemodus er på (luftingen går som vanlig)" :
+      sisteIgjen ? "siste dosering før feriemodus, " + sek(o.kutt_sek) : hoppVenter ? "du har bedt om å hoppe over neste kjøring" :
+      ((o && o.hver_n > 1) ? "doserer hver " + o.hver_n + ". kjøring" : "doserer hver kjøring") +
+      (o && o.sperre_min > 0 ? " · sperre " + o.sperre_min + " min etter dosering" : "") +
+      (s.siste_dose ? " · siste dosering kl. " + kl(s.siste_dose) : "");
+    $("kAngre").style.display = hoppVenter ? "" : "none";
+    $("kHopp").style.display = hoppVenter ? "none" : "";
+  }
+  var kNSatt = false;
+
+  function lagre(ekstra, tekst) {
+    var m = $("kMeld"); m.className = "melding"; m.textContent = "Lagrer …";
+    if (!$("kPw").value) { m.className = "melding feil"; m.textContent = "Skriv passordet først."; return; }
+    var body = { passord: $("kPw").value, kutt_sek: +$("kSek").value, hver_n: +$("kN").value, sperre_min: +$("kSp").value };
+    for (var k in ekstra) body[k] = ekstra[k];
+    fetch("api.php?a=innstilling", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return [r.ok, j]; }); })
+      .then(function (x) {
+        if (!x[0]) throw new Error(x[1].feil || "feil");
+        m.className = "melding ok"; m.textContent = tekst;
+        $("kPw").value = ""; hent();
+      })
+      .catch(function (err) { m.className = "melding feil"; m.textContent = err.message; });
+  }
+  var MODUS = {
+    ferie: { navn: "Feriemodus", pause: true, siste: true },
+    ferie0: { navn: "Feriemodus (straks)", pause: true },
+    "1": { navn: "1 person", kutt_sek: 15 }, "2": { navn: "2 personer", kutt_sek: 30 },
+    "3": { navn: "Besøk 3 pers.", kutt_sek: 45 }, "4": { navn: "Besøk 4 pers.", kutt_sek: 60 },
+    "5": { navn: "Fullt hus 5 pers.", kutt_sek: 72 }
+  };
+  $("moduser").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var m = MODUS[b.dataset.m];
+    var body = m.pause ? { pause: true, modus: m.navn, siste_forst: !!m.siste }
+      : { pause: false, modus: m.navn, kutt_sek: m.kutt_sek, hver_n: 1, sperre_min: 1380 };
+    if (!m.pause) { $("kSek").value = m.kutt_sek; $("kN").value = 1; $("kSp").value = 1380; }
+    lagre(body, m.pause ? (m.siste ? "Feriemodus er på. Pumpa doserer én gang til (vanlig kuttetid), deretter ikke før du velger en annen modus." :
+      "Feriemodus er på. Pumpa doserer ikke før du velger en annen modus.") :
+      m.navn + " valgt: " + m.kutt_sek + " s én gang per døgn (sperre 23 t).");
+  });
+  $("kHopp").addEventListener("click", function () { lagre({ hopp_neste: true }, "Neste kjøring hoppes over."); });
+  $("kAngre").addEventListener("click", function () { lagre({ angre_hopp: true }, "Hoppet er angret."); });
+
+  $("kForm").addEventListener("submit", function (e) { e.preventDefault(); lagre({ pause: false, modus: "Manuell" }, "Lagret. Brukes fra neste gang Biovac starter."); });
 
   function tidslinje() {
     var svg = $("tl"), W = 1000, pl = 96, pr = 10, na = Date.now() / 1000, fra = na - vindu;
@@ -242,7 +605,7 @@
   }
 
   function sammen(k, maks) {
-    var W = 180, rad = function (v, y, farge) {
+    var W = 140, rad = function (v, y, farge) {
       return v ? '<rect x="0" y="' + y + '" width="' + Math.max(2, v / maks * W) + '" height="5" rx="2" fill="' + farge + '"/>' : "";
     };
     return '<svg width="' + W + '" height="21" viewBox="0 0 ' + W + ' 21" aria-hidden="true">' +
@@ -258,10 +621,12 @@
     vis.forEach(function (k) {
       var dk = dagKey(k.u);
       if (dk !== forrige) { forrige = dk; html.push('<tr class="dag"><td colspan="9">' + esc(fDato.format(new Date(k.u * 1000))) + "</td></tr>"); }
-      var merke = k.p >= 15 && k.bio > k.p + 2 ? '<span class="merke">kuttet</span>' : k.bio < 8 ? '<span class="merke kort">kort</span>' : "";
+      var flere = k.paa > 1 ? ' <span class="merke" title="Releet i pluggen ble slått på ' + k.paa + ' ganger mens den hadde strøm. Kilde: ' + esc(k.kilde || "?") + '">påslått ' + k.paa + '× (' + esc(k.kilde || "?") + ')</span>' : "";
+      var merke = k.p === 0 && k.plugg ? '<span class="merke kort">hoppet over</span>' :
+        k.p >= 15 && k.bio > k.p + 2 ? '<span class="merke">kuttet</span>' : k.bio < 8 ? '<span class="merke kort">kort</span>' : "";
       html.push("<tr><td>" + kl(k.u) + "</td><td>" + kl(k.slutt) + "</td><td>" + (k.hvile == null ? "–" : sek(Math.max(0, k.hvile))) +
         "</td><td>" + sek(k.plugg) + "</td><td>" + sek(k.em) + "</td><td><b>" + sek(k.p) + '</b></td><td class="bar">' + sammen(k, maks) +
-        "</td><td>" + ml(k.p) + "</td><td>" + merke + "</td></tr>");
+        "</td><td>" + ml(k.p) + "</td><td>" + merke + flere + "</td></tr>");
     });
     $("tb").innerHTML = html.join("");
   }
@@ -285,7 +650,8 @@
   $("oppfrisk").addEventListener("click", hent);
   $("csv").addEventListener("click", csv);
   hent();
-  setInterval(hent, 60000);
+  setInterval(hent, 15000);
+  setInterval(function () { if (data) live(); }, 1000);
 })();
 </script>
 </body>
