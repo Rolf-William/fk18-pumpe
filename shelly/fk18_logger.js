@@ -33,7 +33,7 @@ let CFG = {
   mlPerMin: 114,    // målt pumpemengde, for å anslå ml
   slots: 20,        // antall kjøringer som lagres permanent
   url: "https://rolf-wik.no/fk18/api.php",   // "" = ikke send til nettsiden
-  key: "SETT_INN_NOKKEL",                   // samme som fk18/inc/nokkel.php på serveren
+  key: "SETT_INN_NOKKEL",                    // samme som fk18/inc/nokkel.php på serveren
   pulsMin: 60,      // minutter mellom livstegn til nettsiden
   plugIp: "192.168.68.133",  // Shelly Plug «pumpelogger» ("" = ikke spør pluggen)
   plugPollSek: 3    // sekunder mellom hver gang pluggen spørres
@@ -113,6 +113,24 @@ function plugDone(s, e, ons, src) {
 //  forhåndsinnstilt AV, og Shelly slår den på når en dosering er tillatt.
 let dose = { c: 0, h: 0, t: 0 };   // c = kjøringer siden siste dosering, h = siste brukte hopp-id, t = siste dosering (unix)
 let hverN = 1, nestePumper = true, skipThis = false, skipPumpSek = 0, sperreMin = 30, sperret = false;
+let modusS = "", modusEndret = 0;   // modusen Shelly sist hentet fra nettsiden
+function settModus(o) {
+  if (!o || !o.endret) return false;
+  let m = o.modus ? o.modus : "standard";
+  if (o.pause) m = m + ((o.siste_forst && !(dose.t > o.endret)) ? " · én dosering igjen" : " · doserer ikke");
+  else m = m + " · " + o.kutt_sek + " s";
+  let endret = m !== modusS || o.endret !== modusEndret;
+  modusS = m; modusEndret = o.endret;
+  return endret;
+}
+function sjekkModus() {   // hvert 5. min: hent innstilling, si fra til siden hvis den er ny
+  if (!CFG.url) return;
+  Shelly.call("HTTP.GET", { url: CFG.url + "?a=innstilling", timeout: 10 }, function (r) {
+    let o = null;
+    if (r && r.code === 200) { try { o = JSON.parse(r.body).onsket; } catch (x) {} }
+    if (settModus(o)) push("modus");
+  });
+}
 
 function plugRpc(m, q, cb) {
   Shelly.call("HTTP.GET", { url: "http://" + CFG.plugIp + "/rpc/" + m + "?id=0" + q, timeout: 3 },
@@ -147,6 +165,7 @@ function syncPlug() {
         else pump = dose.c + 1 >= hverN;
         if (!sperret) { if (pump) { dose.c = 0; dose.t = now; } else dose.c++; }
         kvsSet("fk18_dose", dose);
+        settModus(o);
         nestePumper = !o.pause && dose.c + 1 >= hverN;   // etter siste dosering i ferie: forhåndsinnstill AV
         skipThis = !pump;
         skipPumpSek = (!pump && st.output && biovacOn) ? r1(up() - tBio) : 0;
@@ -209,7 +228,7 @@ function push(hendelse) {
   let body = { key: CFG.key, hendelse: hendelse, watt: power(), biovac_paa: biovacOn || plug.on,
                pumpe_paa: pumpOn, ml_per_min: CFG.mlPerMin, kutt_sek: kuttSek,
                hver_n: hverN, hopp_brukt: dose.h, neste_pumper: nestePumper, sperre_min: sperreMin,
-               siste_dose: dose.t, sperret: sperret,
+               siste_dose: dose.t, sperret: sperret, modus: modusS, modus_endret: modusEndret,
                startet: biovacOn ? startUnix : (plug.on ? plug.start : 0), plugg_sist: plug.last, siste: log };
   Shelly.call("HTTP.POST", { url: CFG.url, body: JSON.stringify(body),
                              content_type: "application/json", timeout: 20 },
@@ -304,7 +323,8 @@ Shelly.call("KVS.GetMany", { match: "fk18_*" }, function (r) {
   Shelly.call("Switch.Set", { id: 0, on: true }); // EM-releet brukes ikke lenger, holdes PÅ
   Timer.set(500, true, tick);
   Timer.set(CFG.plugPollSek * 1000, true, pollPlug);
-  Timer.set(10000, false, function () { push("start"); });            // når nettet er oppe
-  Timer.set(CFG.pulsMin * 60000, true, function () { push("puls"); });
+  Timer.set(10000, false, function () { push("start"); sjekkModus(); });   // når nettet er oppe
+  let n5 = 0;   // én timer: modus hvert 5. min, livstegn hver pulsMin
+  Timer.set(300000, true, function () { n5++; if (n5 * 5 >= CFG.pulsMin) { n5 = 0; push("puls"); } else sjekkModus(); });
   print("FK18-logger startet. Lagrede kjoringer: " + sum.n);
 });

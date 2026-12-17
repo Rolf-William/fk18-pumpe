@@ -31,7 +31,7 @@ try {
         biovac_paa INTEGER, pumpe_paa INTEGER, ml_per_min REAL, hendelse TEXT)');
     $kol = $db->query('PRAGMA table_info(status)')->fetchAll(PDO::FETCH_COLUMN, 1);
     foreach (['kutt_sek' => 'REAL', 'hver_n' => 'INTEGER', 'hopp_brukt' => 'INTEGER', 'neste_pumper' => 'INTEGER',
-              'sperre_min' => 'REAL', 'siste_dose' => 'INTEGER', 'startet' => 'INTEGER', 'plugg_sist' => 'INTEGER'] as $k => $t) {
+              'sperre_min' => 'REAL', 'siste_dose' => 'INTEGER', 'startet' => 'INTEGER', 'plugg_sist' => 'INTEGER', 'modus' => 'TEXT', 'modus_endret' => 'INTEGER'] as $k => $t) {
         if (!in_array($k, $kol, true)) { $db->exec("ALTER TABLE status ADD COLUMN $k $t"); }
     }
     $db->exec('CREATE TABLE IF NOT EXISTS innstilling (
@@ -121,26 +121,28 @@ if ($metode === 'POST') {
             isset($e[8]) && is_string($e[8]) ? substr($e[8], 0, 60) : null, $u, $na]);
         $lagret++;
     }
-    $g = $db->query('SELECT kutt_sek, hver_n, hopp_brukt, neste_pumper, sperre_min, siste_dose, plugg_sist FROM status WHERE id = 1')->fetch(PDO::FETCH_ASSOC)
-         ?: ['kutt_sek' => null, 'hver_n' => null, 'hopp_brukt' => null, 'neste_pumper' => null, 'sperre_min' => null, 'siste_dose' => null, 'plugg_sist' => null];
+    $g = $db->query('SELECT kutt_sek, hver_n, hopp_brukt, neste_pumper, sperre_min, siste_dose, plugg_sist, modus, modus_endret FROM status WHERE id = 1')->fetch(PDO::FETCH_ASSOC)
+         ?: ['kutt_sek' => null, 'hver_n' => null, 'hopp_brukt' => null, 'neste_pumper' => null, 'sperre_min' => null, 'siste_dose' => null, 'plugg_sist' => null, 'modus' => null, 'modus_endret' => null];
     $tall = function ($v, $gml) { return is_numeric($v) ? $v + 0 : $gml; };
     $kutt = $tall($in['kutt_sek'] ?? null, $g['kutt_sek']);
     $db->prepare('INSERT OR REPLACE INTO status (id, sist, watt, biovac_paa, pumpe_paa, ml_per_min, hendelse, kutt_sek,
-        hver_n, hopp_brukt, neste_pumper, sperre_min, siste_dose, startet, plugg_sist) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')->execute([
+        hver_n, hopp_brukt, neste_pumper, sperre_min, siste_dose, startet, plugg_sist, modus, modus_endret) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')->execute([
         $na, (float)($in['watt'] ?? 0), !empty($in['biovac_paa']) ? 1 : 0, !empty($in['pumpe_paa']) ? 1 : 0,
         (float)($in['ml_per_min'] ?? 114), substr((string)($in['hendelse'] ?? ''), 0, 20), $kutt,
         $tall($in['hver_n'] ?? null, $g['hver_n']), $tall($in['hopp_brukt'] ?? null, $g['hopp_brukt']),
         isset($in['neste_pumper']) && is_bool($in['neste_pumper']) ? (int)$in['neste_pumper'] : $g['neste_pumper'],
         $tall($in['sperre_min'] ?? null, $g['sperre_min']), $tall($in['siste_dose'] ?? null, $g['siste_dose']),
         is_numeric($in['startet'] ?? null) ? (int)$in['startet'] : null,
-        (!empty($in['plugg_sist']) && is_numeric($in['plugg_sist'])) ? (int)$in['plugg_sist'] : $g['plugg_sist']]);
+        (!empty($in['plugg_sist']) && is_numeric($in['plugg_sist'])) ? (int)$in['plugg_sist'] : $g['plugg_sist'],
+        (is_string($in['modus'] ?? null) && $in['modus'] !== '') ? substr($in['modus'], 0, 120) : $g['modus'],
+        (!empty($in['modus_endret']) && is_numeric($in['modus_endret'])) ? (int)$in['modus_endret'] : $g['modus_endret']]);
     svar(200, ['ok' => true, 'lagret' => $lagret, 'onsket' => onsket($db)]);
 }
 
 if ($metode === 'GET' || $metode === 'HEAD') {
     $rader = $db->query('SELECT unix, biovac_sek, pumpe_sek, topp_w, pare_w, plugg_sek, plugg_paa, plugg_kilde FROM kjoring ORDER BY unix DESC LIMIT 5000')
         ->fetchAll(PDO::FETCH_NUM);
-    $s = $db->query('SELECT sist, watt, biovac_paa, pumpe_paa, ml_per_min, hendelse, kutt_sek, hver_n, hopp_brukt, neste_pumper, sperre_min, siste_dose, startet, plugg_sist FROM status WHERE id = 1')
+    $s = $db->query('SELECT sist, watt, biovac_paa, pumpe_paa, ml_per_min, hendelse, kutt_sek, hver_n, hopp_brukt, neste_pumper, sperre_min, siste_dose, startet, plugg_sist, modus, modus_endret FROM status WHERE id = 1')
         ->fetch(PDO::FETCH_ASSOC) ?: null;
     svar(200, ['naa' => time(), 'status' => $s, 'onsket' => onsket($db), 'kjoringer' => $rader]);
 }

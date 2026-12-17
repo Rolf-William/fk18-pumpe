@@ -96,6 +96,8 @@
   .modusmerke.ferie { background:#fff4e2; color:var(--adv); }
   details.styring[open] > summary { margin-bottom:10px; }
   .notat { color:var(--svak); font-size:.82rem; margin:10px 2px 0; }
+  .kort .s.modusS { margin-top:3px; font-size:.78rem; }
+  .kort .s.modusS.venter { color:var(--adv); }
   .pwrad { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:2px 0 12px; }
   .pwrad input { padding:7px 10px; border:1px solid var(--linje); border-radius:8px; font:inherit; }
   .pwrad span { color:var(--svak); font-size:.85rem; }
@@ -127,7 +129,7 @@
   <div class="live" id="live"><div class="puls"></div>
     <div><b id="liveT">Biovac går nå</b><br><span class="s" id="liveS"></span></div></div>
   <div class="rad">
-    <div class="kort"><div class="t">Shelly EM sist hørt</div><div class="v" id="sist">–</div><div class="s" id="sistS"></div></div>
+    <div class="kort"><div class="t">Shelly EM sist hørt</div><div class="v" id="sist">–</div><div class="s" id="sistS"></div><div class="s modusS" id="sistM"></div></div>
     <div class="kort"><div class="t">Shelly Plug sist svarte</div><div class="v" id="plugSist">–</div><div class="s" id="plugSistS">har bare strøm når Biovac går</div></div>
     <div class="kort"><div class="t">Siste kjøring</div><div class="v" id="siste">–</div><div class="s" id="sisteS"></div></div>
     <div class="kort"><div class="t">Hvilt siden</div><div class="v" id="hvile">–</div><div class="s" id="hvileS"></div></div>
@@ -451,6 +453,12 @@
       var gammel = na - s.sist > 3 * 3600;
       $("sist").innerHTML = '<span class="prikk ' + (gammel ? "adv" : "ok") + '"></span>' + esc(siden(s.sist));
       $("sistS").textContent = "kl. " + kl(s.sist) + (gammel ? " · sjekk Shelly EM" : " · sender livstegn hver time");
+      var o = data.onsket, mm = $("sistM");
+      if (s.modus) {
+        var venter = o && o.endret && (+s.modus_endret || 0) < o.endret;
+        mm.textContent = "Modus på Shelly: " + s.modus + (venter ? " (henter ny modus innen 5 min)" : "");
+        mm.className = "s modusS" + (venter ? " venter" : "");
+      } else { mm.textContent = "Modus på Shelly: ikke meldt ennå"; mm.className = "s modusS venter"; }
     } else { $("sist").textContent = "aldri"; $("sistS").textContent = "Shelly har ikke sendt noe ennå"; }
     if (K.length) {
       var e = K[K.length - 1];
