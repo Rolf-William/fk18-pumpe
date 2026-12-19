@@ -34,6 +34,7 @@ kuttetid gjøres etter ferien, ut fra loggen.
 | Sti | Hva |
 |---|---|
 | `shelly/fk18_logger.js` | Scriptet som kjører på Shelly EM Gen3 (script id 1, navn `fk18_logger`). |
+| `shelly/fk18_vakt.js` | Lite vaktscript (script id 2) som starter `fk18_logger` igjen hvis det har stoppet. |
 | `shelly/arkiv/fk18_pumpe.js` | Første versjon som kuttet via EM-releet. Brukes ikke. |
 | `web/fk18/index.html` | Nettsiden: anleggsgrafikk, live-status, tidslinje, døgngraf, tabell, moduser. |
 | `web/fk18/api.php` | Tar imot data fra Shelly, lagrer i SQLite (`fk18/data/fk18.sqlite`), leverer til siden. |
@@ -207,7 +208,7 @@ Legg hashen i `inc/admin.php` på serveren.
 
 | Symptom | Sjekk |
 |---|---|
-| «Shelly EM sist hørt» er gammel | Livstegn kommer hver time. Sjekk at EM-en er på nett og at script 1 kjører. |
+| «Shelly EM sist hørt» er gammel | Livstegn kommer hver time. Sjekk at EM-en er på nett og at script 1 kjører. Raskeste fiks: start EM-en på nytt (scriptene starter ved oppstart). |
 | «Modus på Shelly» er oransje lenge | Shelly henter modus hvert 5. min. Sjekk at `api.php?a=innstilling` svarer. |
 | Pumpa går hele Biovac-tiden | Pluggen fikk ikke ny konfig. Se etter «klarte ikke å stille inn pluggen» i scriptloggen, og sjekk `auto_off` på `http://192.168.68.133/`. |
 | Negative watt | Tanga står snudd: `EM1.SetConfig` med `reverse`. |
@@ -233,3 +234,4 @@ Legg hashen i `inc/admin.php` på serveren.
 | 17.12.2026 | Scriptet styrer pluggen fra siden: kuttetid, hver n-te, hopp over, sperre 30 min. |
 | 17.12.2026 | Moduser: feriemodus og 1–5 personer. |
 | 17.12.2026 | Shelly melder modus hvert 5. min; manuelle felt bak «Avansert». Lagt på GitHub. |
+| 19.12.2026 | Scriptet stoppet 17.12 kl. 23:36 midt i en Biovac-kjøring, trolig «for mange samtidige kall» (grensa er 5). Alle kall går nå gjennom en kø (maks 3), timere er feilsikret, og `fk18_vakt.js` starter loggeren igjen hvis den stopper. |

@@ -60,7 +60,22 @@ function power() {
   if (!s || typeof s.act_power !== "number") return 0;
   return Math.abs(s.act_power);
 }
-function kvsSet(k, v) { Shelly.call("KVS.Set", { key: k, value: JSON.stringify(v) }); }
+// Shelly tillater bare 5 RPC-kall samtidig; ett kall for mye kaster en feil som stopper scriptet.
+// Alle kall går derfor gjennom call(): maks 3 samtidig, resten venter i kø.
+let inFlight = 0, ko = [];
+function call(m, p, cb) {
+  if (inFlight >= 3) { if (ko.length < 15) ko.push([m, p, cb]); else print("FK18: kø full, dropper " + m); return; }
+  inFlight++;
+  try {
+    Shelly.call(m, p, function (r, e, msg) {
+      inFlight--;
+      try { if (cb) cb(r, e, msg); } catch (x) { print("FK18 feil i svar på " + m + ": " + x); }
+      if (ko.length && inFlight < 3) { let q = ko.splice(0, 1)[0]; call(q[0], q[1], q[2]); }
+    });
+  } catch (x) { inFlight--; print("FK18 kall feilet " + m + ": " + x); if (cb) { try { cb(null, -1, "" + x); } catch (y) {} } }
+}
+function vakt(f) { return function () { try { f(); } catch (x) { print("FK18 feil: " + x); } }; }
+function kvsSet(k, v) { call("KVS.Set", { key: k, value: JSON.stringify(v) }); }
 
 function store(bioSek, pSek) {
   addEntry([startUnix, startClock, bioSek, pSek, Math.round(peakW), Math.round(restW)]);
@@ -125,7 +140,7 @@ function settModus(o) {
 }
 function sjekkModus() {   // hvert 5. min: hent innstilling, si fra til siden hvis den er ny
   if (!CFG.url) return;
-  Shelly.call("HTTP.GET", { url: CFG.url + "?a=innstilling", timeout: 10 }, function (r) {
+  call("HTTP.GET", { url: CFG.url + "?a=innstilling", timeout: 10 }, function (r) {
     let o = null;
     if (r && r.code === 200) { try { o = JSON.parse(r.body).onsket; } catch (x) {} }
     if (settModus(o)) push("modus");
@@ -133,7 +148,7 @@ function sjekkModus() {   // hvert 5. min: hent innstilling, si fra til siden hv
 }
 
 function plugRpc(m, q, cb) {
-  Shelly.call("HTTP.GET", { url: "http://" + CFG.plugIp + "/rpc/" + m + "?id=0" + q, timeout: 3 },
+  call("HTTP.GET", { url: "http://" + CFG.plugIp + "/rpc/" + m + "?id=0" + q, timeout: 3 },
     function (r, err) {
       let j = null;
       if (err === 0 && r && r.code === 200) { try { j = JSON.parse(r.body); } catch (x) {} }
@@ -147,7 +162,7 @@ function syncPlug() {
       if (!st) return;
       kuttSek = c.auto_off ? c.auto_off_delay : 0;
       if (!CFG.url) return;
-      Shelly.call("HTTP.GET", { url: CFG.url + "?a=innstilling", timeout: 10 }, function (r2, err2) {
+      call("HTTP.GET", { url: CFG.url + "?a=innstilling", timeout: 10 }, function (r2, err2) {
         let o = null;
         if (err2 === 0 && r2 && r2.code === 200) { try { o = JSON.parse(r2.body).onsket; } catch (x) {} }
         if (!o) o = { kutt_sek: kuttSek, hver_n: hverN, hopp_id: dose.h, sperre_min: sperreMin };
@@ -194,9 +209,9 @@ function addSrc(src) {
 }
 
 function pollPlug() {
-  if (!CFG.plugIp || plug.busy) return;
+  if (!CFG.plugIp || plug.busy || inFlight >= 2) return;
   plug.busy = true;
-  Shelly.call("HTTP.GET", { url: "http://" + CFG.plugIp + "/rpc/Shelly.GetStatus", timeout: 2 },
+  call("HTTP.GET", { url: "http://" + CFG.plugIp + "/rpc/Shelly.GetStatus", timeout: 2 },
     function (r, err) {
       plug.busy = false;
       let now = unix();
@@ -211,7 +226,7 @@ function pollPlug() {
         }
         if (!plug.on) {
           plug.on = true; plug.start = now - up_s; plug.ons = 0; plug.src = ""; plug.out = false;
-          Timer.set(500, false, syncPlug);
+          Timer.set(500, false, vakt(syncPlug));
         }
         if (sw.output && !plug.out) { plug.ons++; addSrc(sw.source); }
         plug.out = !!sw.output;
@@ -230,8 +245,8 @@ function push(hendelse) {
                hver_n: hverN, hopp_brukt: dose.h, neste_pumper: nestePumper, sperre_min: sperreMin,
                siste_dose: dose.t, sperret: sperret, modus: modusS, modus_endret: modusEndret,
                startet: biovacOn ? startUnix : (plug.on ? plug.start : 0), plugg_sist: plug.last, siste: log };
-  Shelly.call("HTTP.POST", { url: CFG.url, body: JSON.stringify(body),
-                             content_type: "application/json", timeout: 20 },
+  call("HTTP.POST", { url: CFG.url, body: JSON.stringify(body),
+                             content_type: "application/json", timeout: 10 },
     function (r, err, msg) {
       if (err !== 0 || !r || r.code !== 200) print("FK18 push feilet: " + err + " " + msg + " " + (r ? r.code : ""));
     });
@@ -295,7 +310,7 @@ HTTPServer.registerEndpoint("fk18", function (req, res) {
     sum = { n: 0, b: 0, p: 0, i: 0, f: 0 };
     log = [];
     kvsSet("fk18_sum", sum);
-    for (let j = 0; j < CFG.slots; j++) Shelly.call("KVS.Delete", { key: "fk18_" + j });
+    for (let j = 0; j < CFG.slots; j++) call("KVS.Delete", { key: "fk18_" + j });
   }
   res.code = 200;
   res.headers = [["Content-Type", "application/json"]];
@@ -320,11 +335,11 @@ Shelly.call("KVS.GetMany", { match: "fk18_*" }, function (r) {
       } catch (e) {}
     }
   }
-  Shelly.call("Switch.Set", { id: 0, on: true }); // EM-releet brukes ikke lenger, holdes PÅ
-  Timer.set(500, true, tick);
-  Timer.set(CFG.plugPollSek * 1000, true, pollPlug);
+  call("Switch.Set", { id: 0, on: true }); // EM-releet brukes ikke lenger, holdes PÅ
+  Timer.set(500, true, vakt(tick));
+  Timer.set(CFG.plugPollSek * 1000, true, vakt(pollPlug));
   Timer.set(10000, false, function () { push("start"); sjekkModus(); });   // når nettet er oppe
   let n5 = 0;   // én timer: modus hvert 5. min, livstegn hver pulsMin
-  Timer.set(300000, true, function () { n5++; if (n5 * 5 >= CFG.pulsMin) { n5 = 0; push("puls"); } else sjekkModus(); });
+  Timer.set(300000, true, vakt(function () { n5++; if (n5 * 5 >= CFG.pulsMin) { n5 = 0; push("puls"); } else sjekkModus(); }));
   print("FK18-logger startet. Lagrede kjoringer: " + sum.n);
 });
